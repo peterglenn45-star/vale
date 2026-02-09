@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Will you be my Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --bg1: #ffd6e7;
+  --bg2: #ffeef6;
+  --card: #ffffffcc;
+  --yes: #ff3b7a;
+  --yesHover: #ff1f68;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+  padding: 16px;
+}
+
+/* Floating hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); }
+  to { transform: translateY(-110vh); }
+}
+
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.card {
+  width: min(720px, 92vw);
+  padding: 26px 22px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 18px 60px rgba(0,0,0,.15);
+}
+
+.art {
+  width: min(260px, 80vw);
+  margin: 0 auto 10px;
+}
+
+h1 {
+  font-size: clamp(26px, 4vw, 44px);
+  margin: 12px 0 18px;
+  min-height: 50px;
+}
+
+.button-zone {
+  position: relative;
+  width: min(520px, 92%);
+  height: 150px;
+  margin: 0 auto;
+}
+
+button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 16px 24px;
+  font-size: 18px;
+  font-weight: 800;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+
+#yesBtn {
+  left: 18%;
+  background: var(--yes);
+  color: white;
+}
+
+#yesBtn:hover { background: var(--yesHover); }
+
+#noBtn {
+  left: 62%;
+  background: #e5e7eb;
+}
+
+.result {
+  display: none;
+  margin-top: 18px;
+  animation: pop .35s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.fireworks {
+  width: min(380px, 90vw);
+}
+
+
+</style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Floating hearts container -->
+<div id="hearts"></div>
+
+<main class="card">
+
+<h1 id="question"></h1>
+
+<section class="button-zone" id="zone">
+<button id="yesBtn">Yes ❤️</button>
+<button id="noBtn">No 😅</button>
+</section>
+
+
+
+<section class="result" id="result">
+<h2>Best Decision Ever! 💖</h2>
+<img class="fireworks"
+src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif">
+<p>Now our Valentine adventure begins! 🥰</p>
+</section>
+
+</main>
+
+<script>
+/* Typing effect */
+const text = "Amaal, will you be my Valentine? 💘";
+const question = document.getElementById("question");
+let i = 0;
+
+function typeText() {
+  if (i < text.length) {
+    question.innerHTML += text.charAt(i);
+    i++;
+    setTimeout(typeText, 40);
+  }
+}
+typeText();
+
+/* Floating hearts generator */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = 4 + Math.random() * 4 + "s";
+  document.body.appendChild(heart);
+
+  setTimeout(() => heart.remove(), 8000);
+}, 600);
+
+/* Confetti */
+const confettiCanvas = document.getElementById("confettiCanvas");
+confettiCanvas.width = window.innerWidth;
+confettiCanvas.height = window.innerHeight;
+
+const confettiInstance = confetti.create(confettiCanvas, {
+  resize: true,
+  useWorker: true
+});
+
+function celebrate() {
+  confettiInstance({
+    particleCount: 300,
+    spread: 140,
+    origin: { x: 0.5, y: 0.5 }
+  });
+}
+
+/* Buttons */
+const zone = document.getElementById("zone");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const result = document.getElementById("result");
+
+let yesScale = 1;
+function growYes() {
+  yesScale += 0.1;
+  yesBtn.style.transform =
+    `translateY(-50%) scale(${yesScale})`;
+}
+
+function moveNo(px, py) {
+  const z = zone.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+
+  let newLeft = Math.random() * (z.width - b.width);
+  let newTop = Math.random() * (z.height - b.height);
+
+  noBtn.style.left = newLeft + "px";
+  noBtn.style.top = newTop + "px";
+  noBtn.style.transform = "none";
+
+  growYes();
+}
+
+zone.addEventListener("pointermove", e => {
+  moveNo(e.clientX, e.clientY);
+});
+
+yesBtn.addEventListener("click", () => {
+  zone.style.display = "none";
+  result.style.display = "block";
+  celebrate();
+});
+
+</script>
+
+</body>
+</html>
